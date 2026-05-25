@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Library Management</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f')
+    no-repeat center center fixed;
+    background-size: cover;
+    margin:0;
+}
+
+.container{
+    width:85%;
+    margin:auto;
+    margin-top:20px;
+    padding:20px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius:15px;
+    color:black;
+}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+}
+
+button{
+    background:#1e90ff;
+    color:black;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0066cc;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+    background:rgba(255,255,255,0.1);
+}
+
+th,td{
+    border:1px solid rgba(255,255,255,0.3);
+    padding:10px;
+    text-align:center;
+    color:black;
+}
+
+th{
+    background:rgba(0,0,0,0.4);
+}
+
+#log{
+    margin-top:15px;
+    padding:10px;
+    background:rgba(0,0,0,0.4);
+    border-radius:10px;
+    min-height:100px;
+}
+
+h2,h3{
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2> Library Management</h2>
+
+<!-- SEARCH SECTION -->
+
+<input type="text" id="search" placeholder="Search Book Name">
+
+<button onclick="linearSearch()">
+🔍 Linear Search
+</button>
+
+<button onclick="bubbleSort()">
+🔄 Bubble Sort
+</button>
+
+<br><br>
+
+<!-- ADD BOOK SECTION -->
+
+<h3>➕ Add New Book</h3>
+
+<input type="text" id="bookName" placeholder="Book Name">
+
+<input type="text" id="authorName" placeholder="Author Name">
+
+<button onclick="addBook()">
+➕ Add Book
+</button>
+
+<!-- TABLE -->
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Book Name</th>
+<th>Author</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+
+</table>
+
+<!-- LOG -->
+
+<h3>🧠 Algorithm Steps</h3>
+
+<div id="log"></div>
+
+</div>
+
+<script>
+
+/* ---------------- BOOK DATA ---------------- */
+
+let books = [
+
+{ id:1, name:"Let Us C", author:"Kanetkar", status:"Available" },
+{ id:2, name:"Java Basics", author:"Gosling", status:"Available" },
+{ id:3, name:"Python 101", author:"Rossum", status:"Available" },
+{ id:4, name:"Data Structures", author:"CLRS", status:"Available" },
+{ id:5, name:"Operating System", author:"Silberschatz", status:"Available" },
+{ id:6, name:"Computer Networks", author:"Tanenbaum", status:"Available" },
+{ id:7, name:"DBMS", author:"Korth", status:"Available" },
+{ id:8, name:"AI Basics", author:"Russell", status:"Available" },
+{ id:9, name:"Web Development", author:"Duckett", status:"Available" },
+{ id:10, name:"C Programming", author:"Ritchie", status:"Available" },
+
+{ id:11, name:"Machine Learning", author:"Andrew Ng", status:"Available" },
+{ id:12, name:"Deep Learning", author:"Goodfellow", status:"Available" },
+{ id:13, name:"Cloud Computing", author:"Buyya", status:"Available" },
+{ id:14, name:"Cyber Security", author:"Stallings", status:"Available" },
+{ id:15, name:"Big Data", author:"Tom White", status:"Available" },
+{ id:16, name:"Software Engineering", author:"Pressman", status:"Available" },
+{ id:17, name:"Android Development", author:"Google", status:"Available" },
+{ id:18, name:"iOS Development", author:"Apple", status:"Available" },
+{ id:19, name:"Data Mining", author:"Tan", status:"Available" },
+{ id:20, name:"Blockchain", author:"Satoshi", status:"Available" },
+
+{ id:21, name:"JavaScript Guide", author:"Brendan Eich", status:"Available" },
+{ id:22, name:"HTML and CSS", author:"Jon Duckett", status:"Available" },
+{ id:23, name:"React JS", author:"Jordan Walke", status:"Available" },
+{ id:24, name:"Node JS", author:"Ryan Dahl", status:"Available" },
+{ id:25, name:"Angular", author:"Misko Hevery", status:"Available" },
+{ id:26, name:"Vue JS", author:"Evan You", status:"Available" },
+{ id:27, name:"PHP Basics", author:"Rasmus", status:"Available" },
+{ id:28, name:"Laravel", author:"Taylor Otwell", status:"Available" },
+{ id:29, name:"C++ Fundamentals", author:"Bjarne", status:"Available" },
+{ id:30, name:"Java Advanced", author:"James Gosling", status:"Available" },
+
+
+];
+
+/* ---------------- DISPLAY TABLE ---------------- */
+
+function display(){
+
+let table = document.getElementById("table");
+
+table.innerHTML = "";
+
+books.forEach(book => {
+
+table.innerHTML += `
+
+<tr>
+
+<td>${book.id}</td>
+
+<td>${book.name}</td>
+
+<td>${book.author}</td>
+
+<td>${book.status}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+display();
+
+/* ---------------- LOG FUNCTION ---------------- */
+
+function log(message){
+
+document.getElementById("log").innerHTML += message + "<br>";
+
+}
+
+/* ---------------- CLEAR LOG ---------------- */
+
+function clearLog(){
+
+document.getElementById("log").innerHTML = "";
+
+}
+
+/* ---------------- ADD BOOK ---------------- */
+
+function addBook(){
+
+let name = document.getElementById("bookName").value;
+
+let author = document.getElementById("authorName").value;
+
+/* VALIDATION */
+
+if(name === "" || author === ""){
+
+alert("Please Enter Book Name and Author");
+
+return;
+
+}
+
+/* NEW BOOK OBJECT */
+
+let newBook = {
+
+id: books.length + 1,
+
+name: name,
+
+author: author,
+
+status: "Available"
+
+};
+
+/* PUSH INTO ARRAY */
+
+books.push(newBook);
+
+/* DISPLAY UPDATED TABLE */
+
+display();
+
+/* LOG */
+
+clearLog();
+
+log("✅ New Book Added Successfully");
+
+/* CLEAR INPUT */
+
+document.getElementById("bookName").value = "";
+
+document.getElementById("authorName").value = "";
+
+}
+
+/* ---------------- BUBBLE SORT ---------------- */
+
+function bubbleSort(){
+
+clearLog();
+
+log("🔄 Bubble Sort Started");
+
+/* BUBBLE SORT BY NAME */
+
+for(let i = 0; i < books.length; i++){
+
+for(let j = 0; j < books.length - i - 1; j++){
+
+log("Comparing " + books[j].name + " and " + books[j+1].name);
+
+if(
+books[j].name.toLowerCase() >
+books[j+1].name.toLowerCase()
+){
+
+log("Swap → " + books[j].name + " ↔ " + books[j+1].name);
+
+let temp = books[j];
+
+books[j] = books[j+1];
+
+books[j+1] = temp;
+
+}
+
+}
+
+}
+
+/* RESET ID AFTER SORTING */
+
+for(let i = 0; i < books.length; i++){
+
+books[i].id = i + 1;
+
+}
+
+log("✅ Sorting Completed");
+
+/* DISPLAY */
+
+display();
+
+}
+
+/* ---------------- LINEAR SEARCH ---------------- */
+
+function linearSearch(){
+
+clearLog();
+
+let key = document.getElementById("search")
+.value.toLowerCase();
+
+log("🔍 Linear Search Started");
+
+/* SEARCH */
+
+for(let i = 0; i < books.length; i++){
+
+log("Checking: " + books[i].name);
+
+if(
+books[i].name.toLowerCase() === key
+){
+
+log("✅ FOUND at Position " + (i+1));
+
+return;
+
+}
+
+}
+
+/* NOT FOUND */
+
+log("❌ Book Not Found");
+
+/* ASK TO ADD */
+
+let choice = confirm(
+"Book Not Found. Do you want to add this book?"
+);
+
+if(choice){
+
+let author = prompt("Enter Author Name:");
+
+if(author !== "" && author !== null){
+
+let newBook = {
+
+id: books.length + 1,
+
+name: key,
+
+author: author,
+
+status:"Available"
+
+};
+
+/* ADD BOOK */
+
+books.push(newBook);
+
+/* DISPLAY */
+
+display();
+
+log("✅ New Book Added Successfully");
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
